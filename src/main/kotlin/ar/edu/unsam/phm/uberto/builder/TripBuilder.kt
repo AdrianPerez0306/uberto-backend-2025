@@ -13,7 +13,6 @@ class TripBuilder(val newTrip: Trip = Trip()) {
         newTrip.driverId = driver.id!!
     }
 
-
     fun passenger(client: Passenger): TripBuilder = apply {
         newTrip.client = client
     }
@@ -38,7 +37,5 @@ class TripBuilder(val newTrip: Trip = Trip()) {
         newTrip.date = LocalDateTime.parse(date)
     }
 
-
     fun build(): Trip = newTrip
-
 }

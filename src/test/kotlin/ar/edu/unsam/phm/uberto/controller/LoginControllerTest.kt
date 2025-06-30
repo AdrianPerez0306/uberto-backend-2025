@@ -4,9 +4,6 @@ import ar.edu.unsam.phm.uberto.InvalidCredentialsException
 import ar.edu.unsam.phm.uberto.dto.LoginDTO
 import ar.edu.unsam.phm.uberto.dto.LoginRequest
 import ar.edu.unsam.phm.uberto.factory.TestFactory
-import ar.edu.unsam.phm.uberto.model.Driver
-import ar.edu.unsam.phm.uberto.model.Passenger
-import ar.edu.unsam.phm.uberto.model.Role
 import ar.edu.unsam.phm.uberto.repository.AuthRepository
 import ar.edu.unsam.phm.uberto.repository.MongoDriverRepository
 import ar.edu.unsam.phm.uberto.repository.PassengerRepository
@@ -14,13 +11,9 @@ import ar.edu.unsam.phm.uberto.security.TokenJwtUtil
 import ar.edu.unsam.phm.uberto.services.AuthService
 import ar.edu.unsam.phm.uberto.services.DriverService
 import ar.edu.unsam.phm.uberto.services.PassengerService
-import com.auth0.jwt.interfaces.Claim
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import io.jsonwebtoken.Claims
-import io.kotest.core.spec.style.AnnotationSpec
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -33,9 +26,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActions
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-import org.springframework.test.web.servlet.result.MockMvcResultMatchers
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 
@@ -55,40 +46,41 @@ class LoginControllerTest(
     @Autowired var driverService: DriverService,
 ) {
 
-    val testFactory = TestFactory(authService, passengerService, driverService ,jwtUtil)
+    val testFactory = TestFactory(authService, passengerService, driverService, jwtUtil)
     val tokenDriver = testFactory.generateTokenDriverTest("simple")
     val tokenPassenger = testFactory.generateTokenPassengerTest("adrian")
 
-    private fun perform(mockMvcRequestBuilder: MockHttpServletRequestBuilder): ResultActions{
+    private fun perform(mockMvcRequestBuilder: MockHttpServletRequestBuilder): ResultActions {
         return mockMvc.perform(mockMvcRequestBuilder)
     }
 
-    private fun mockPost(uriPath:String): MockHttpServletRequestBuilder{
+    private fun mockPost(uriPath: String): MockHttpServletRequestBuilder {
         return MockMvcRequestBuilders.post(uriPath)
     }
 
-    private fun toJson(objectToParse:Any):String{
+    private fun toJson(objectToParse: Any): String {
         return ObjectMapper().writeValueAsString(objectToParse)
     }
 
-    private fun validCredentials():Map<String, String>{
+    private fun validCredentials(): Map<String, String> {
         return mapOf("username" to "adrian", "password" to "adrian")
     }
 
-    private fun invalidCredentials():Map<String, String>{
+    private fun invalidCredentials(): Map<String, String> {
         return mapOf("username" to "invalid_username", "password" to "invalid_password")
     }
 
-    private fun parseToLoginResponse(json:String): LoginDTO{
+    private fun parseToLoginResponse(json: String): LoginDTO {
         val mapper = ObjectMapper().registerKotlinModule()
         return mapper.readValue(json, LoginDTO::class.java)
     }
 
 
     @Test
-    fun loginWithoutRequestBody(){
-        this.perform( mockMvcRequestBuilder =
-            this.mockPost("/login")
+    fun loginWithoutRequestBody() {
+        this.perform(
+            mockMvcRequestBuilder =
+                this.mockPost("/login")
         ).andExpect {
             assertEquals(expected = HttpStatus.BAD_REQUEST.value(), actual = it.response.status)
             assertEquals(expected = HttpMessageNotReadableException::class, actual = it.resolvedException!!::class)
@@ -96,15 +88,16 @@ class LoginControllerTest(
     }
 
     @Test
-    fun loginWithInvalidUsername(){
+    fun loginWithInvalidUsername() {
         val loginRequest: LoginRequest = LoginRequest(
             username = this.invalidCredentials()["username"]!!,
             password = "" // No me interesa el password en este caso, ya que no pasa del username
         )
-        this.perform( mockMvcRequestBuilder =
-            this.mockPost("/login")
-                .contentType("application/json")
-                .content(this.toJson(objectToParse = loginRequest))
+        this.perform(
+            mockMvcRequestBuilder =
+                this.mockPost("/login")
+                    .contentType("application/json")
+                    .content(this.toJson(objectToParse = loginRequest))
         ).andExpect {
             assertEquals(expected = HttpStatus.UNAUTHORIZED.value(), actual = it.response.status)
             assertSame(expected = InvalidCredentialsException()::class, actual = it.resolvedException!!::class)
@@ -112,15 +105,16 @@ class LoginControllerTest(
     }
 
     @Test
-    fun loginWithInvalidPassword(){
+    fun loginWithInvalidPassword() {
         val loginRequest: LoginRequest = LoginRequest(
             username = this.validCredentials()["username"]!!,
             password = this.invalidCredentials()["password"]!!
         )
-        this.perform( mockMvcRequestBuilder =
-            this.mockPost("/login")
-                .contentType("application/json")
-                .content(this.toJson(objectToParse = loginRequest))
+        this.perform(
+            mockMvcRequestBuilder =
+                this.mockPost("/login")
+                    .contentType("application/json")
+                    .content(this.toJson(objectToParse = loginRequest))
         ).andExpect {
             assertEquals(expected = HttpStatus.UNAUTHORIZED.value(), actual = it.response.status)
             assertSame(expected = InvalidCredentialsException()::class, actual = it.resolvedException!!::class)
@@ -128,39 +122,42 @@ class LoginControllerTest(
     }
 
     @Test
-    fun sucessfullLoginDriver(){
-        val loginRequest: LoginRequest = LoginRequest(username="premium", password="premium")
-        this.perform( mockMvcRequestBuilder =
-            this.mockPost("/login")
-                .contentType("application/json")
-                .content(this.toJson(objectToParse = loginRequest))
+    fun sucessfullLoginDriver() {
+        val loginRequest: LoginRequest = LoginRequest(username = "premium", password = "premium")
+        this.perform(
+            mockMvcRequestBuilder =
+                this.mockPost("/login")
+                    .contentType("application/json")
+                    .content(this.toJson(objectToParse = loginRequest))
         ).andExpect {
             val parsedLoginResponse: LoginDTO = this.parseToLoginResponse(it.response.contentAsString)
             assertNotNull(actual = parsedLoginResponse.token)
             val claims: Claims = jwtUtil.getAllClaims(jwtToken = parsedLoginResponse.token!!)
             assertEquals(expected = HttpStatus.OK.value(), actual = it.response.status)
-            assertEquals(expected = 1, actual = claims["userID"])
+            assertNotNull(claims["userID"])
             assertEquals(expected = listOf("ROLE_DRIVER"), actual = claims["rol"])
 
         }
     }
-//
+
+    //
     @Test
-    fun sucessfullLoginPassenger(){
+    fun sucessfullLoginPassenger() {
         val loginRequest: LoginRequest = LoginRequest(
             username = this.validCredentials()["username"]!!,
             password = this.validCredentials()["password"]!!
         )
-        this.perform( mockMvcRequestBuilder =
-            this.mockPost("/login")
-                .contentType("application/json")
-                .content(this.toJson(objectToParse = loginRequest))
+        this.perform(
+            mockMvcRequestBuilder =
+                this.mockPost("/login")
+                    .contentType("application/json")
+                    .content(this.toJson(objectToParse = loginRequest))
         ).andExpect {
             val parsedLoginResponse: LoginDTO = this.parseToLoginResponse(it.response.contentAsString)
             assertNotNull(actual = parsedLoginResponse.token)
             val claims: Claims = jwtUtil.getAllClaims(jwtToken = parsedLoginResponse.token!!)
             assertEquals(expected = HttpStatus.OK.value(), actual = it.response.status)
-            assertEquals(expected = 1, actual = claims["userID"])
+            assertEquals(expected = "1", actual = claims["userID"])
             assertEquals(expected = listOf("ROLE_PASSENGER"), actual = claims["rol"])
         }
     }

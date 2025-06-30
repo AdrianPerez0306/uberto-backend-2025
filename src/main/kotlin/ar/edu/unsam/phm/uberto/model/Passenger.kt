@@ -1,23 +1,26 @@
 package ar.edu.unsam.phm.uberto.model
 
-import ar.edu.unsam.phm.uberto.*
+import ar.edu.unsam.phm.uberto.BalanceAmmountNotValidException
+import ar.edu.unsam.phm.uberto.IncorrectValuesException
+import ar.edu.unsam.phm.uberto.InsufficientBalanceException
+import ar.edu.unsam.phm.uberto.IsEmptyException
 import jakarta.persistence.*
 import java.time.LocalDate
 import java.time.Period
 
 @Entity
 class Passenger : User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
+
+    @Column(length = 50)
+    override var firstName: String = ""
 
     @OneToOne
     @JoinColumn(referencedColumnName = "id")
     var credentials: UserAuthCredentials? = null
 
-    @Column(length = 50)
-    override var firstName: String = ""
 
     @Column(length = 50)
     override var lastName: String = ""
@@ -25,7 +28,7 @@ class Passenger : User {
     @Column
     override var balance: Double = 0.0
 
-    @OneToMany()
+    @OneToMany(mappedBy = "client", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     override val trips: MutableList<Trip> = mutableListOf()
 
     @Column
@@ -36,10 +39,6 @@ class Passenger : User {
 
     @Column(length = 255)
     override var img: String = ""
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    val friends: MutableSet<Passenger> = mutableSetOf()
-
 
     fun requestTrip(trip: Trip) {
         if (validateTrip(trip)) {
@@ -55,24 +54,8 @@ class Passenger : User {
         this.balance += balance
     }
 
-    fun isFriendOf(passenger: Passenger) = this.friends.contains(passenger)
-
-    fun addFriend(friend: Passenger) {
-        if (this.isFriendOf(friend)) {
-            throw FriendAlreadyExistException()
-        }
-        friends.add(friend)
-    }
-
-    fun removeFriend(friend: Passenger) {
-        if (!this.isFriendOf(friend)) {
-            throw FriendNotExistException()
-        }
-        friends.remove(friend)
-    }
-
     fun scoreTrip(trip: Trip, message: String, scorePoints: Int) {
-        validateScoreTrip(message,scorePoints)
+        validateScoreTrip(message, scorePoints)
         val score = TripScore()
         score.message = message
         score.scorePoints = scorePoints
@@ -81,9 +64,13 @@ class Passenger : User {
 
     fun age(): Int = Period.between(birthDate, LocalDate.now()).years
 
-    private fun validateScoreTrip(message: String,scorePoints: Int) {
-        if (message.isEmpty()) { throw IsEmptyException() }
-        if (scorePoints <= 0 || scorePoints > 6) { throw IncorrectValuesException() }
+    private fun validateScoreTrip(message: String, scorePoints: Int) {
+        if (message.isEmpty()) {
+            throw IsEmptyException()
+        }
+        if (scorePoints <= 0 || scorePoints > 6) {
+            throw IncorrectValuesException()
+        }
     }
 
     private fun validateTrip(trip: Trip): Boolean {
@@ -99,7 +86,6 @@ class Passenger : User {
         this.balance -= price
     }
 
-
     override fun getScores(): List<TripScore> {
         return this.getScoredTrips().map { trip: Trip -> trip.score!! }
     }
@@ -107,6 +93,4 @@ class Passenger : User {
     private fun getScoredTrips(): List<Trip> {
         return this.trips.filter { it.score != null }
     }
-
-
 }

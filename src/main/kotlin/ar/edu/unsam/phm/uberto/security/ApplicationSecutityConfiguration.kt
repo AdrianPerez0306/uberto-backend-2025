@@ -84,6 +84,12 @@ class ApplicationSecutityConfiguration(
                 //Analytics controller
                 authorizeHttpRequests.requestMatchers(HttpMethod.POST, "/analytics").hasRole("PASSENGER")
 
+                //Home controller
+                authorizeHttpRequests.requestMatchers(HttpMethod.GET, "/home").hasRole("PASSENGER")
+
+                //sugestion
+                authorizeHttpRequests.requestMatchers(HttpMethod.GET, "/suggestion").hasRole("PASSENGER")
+
                 //SWAGER
                 authorizeHttpRequests.requestMatchers(
                     "/swagger-ui/**",
