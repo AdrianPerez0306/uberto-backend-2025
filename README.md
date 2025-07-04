@@ -1,125 +1,133 @@
 # 🚘 Uberto
 
-**Uberto** es una aplicación de viajes inspirada en servicios de transporte modernos, desarrollada como trabajo práctico para la materia _Programación con Herramientas Modernas_ (2025). A lo largo de 4 entregas, se integró una estrategia **políglota de persistencia**, sumando múltiples tecnologías y bases de datos.
+**Uberto** es una aplicación de transporte urbano desarrollada como proyecto full-stack, que combina múltiples tecnologías modernas con un enfoque escalable, seguro y realista. El objetivo principal fue construir un sistema robusto que integre diferentes motores de persistencia según las necesidades del dominio, logrando una arquitectura poliglota.
 
 ---
 
-## 🧠 Tecnologías utilizadas
+## 🧠 Tecnologías principales
 
-- **Frontend**: React
-- **Backend**: Kotlin + Spring Boot
-- **Seguridad**: Spring Security + JWT
-- **Bases de datos**:
-   - PostgreSQL (Relacional)
-   - MongoDB (Documental)
-   - Redis (Clave-valor)
-   - Neo4j (Grafos)
-- **Contenedores**: Docker
+### 📱 Frontend
+- React (SPA - mobile first)
 
----
+### ⚙️ Backend
+- Kotlin + Spring Boot
+- Spring Security + JWT (autenticación)
+- Control de acceso basado en roles: pasajero o chofer
 
-## 📦 Arquitectura de persistencia
+### 🗃️ Persistencia
+- **PostgreSQL**: persistencia relacional para viajes, calificaciones y pasajeros
+- **MongoDB**: persistencia documental para choferes y logs de clics
+- **Redis**: almacenamiento clave-valor para búsquedas recientes cacheadas
+- **Neo4j**: persistencia en grafos para relaciones sociales entre pasajeros
 
-| Entidad/Funcionalidad        | Base de datos  | Tipo                  |
-|-----------------------------|----------------|-----------------------|
-| Usuarios pasajeros          | PostgreSQL     | Relacional            |
-| Choferes                    | MongoDB        | Documental            |
-| Resultados de búsqueda      | Redis          | Clave-valor (TTL 5hs) |
-| Amigos y relaciones         | Neo4j          | Grafos                |
-| Log de clics                | MongoDB        | Documental            |
+### 🐳 DevOps
+- Docker y Docker Compose (para bases de datos y entorno local)
 
 ---
 
-## 🧭 Funcionalidades principales
+## 📌 Dominio de la aplicación
 
-### 👤 Usuario pasajero
+| Entidad principal | Descripción |
+|-------------------|-------------|
+| **Pasajero**      | Usuario que puede buscar choferes, contratar viajes, calificar, cargar saldo y gestionar amigos. |
+| **Chofer**        | Persona que ofrece servicios de transporte. Tiene viajes asignados y recibe calificaciones. |
+| **Viaje**         | Representa un trayecto reservado por un pasajero con un chofer, en un horario determinado. |
+| **Calificación**  | Opinión del pasajero sobre un viaje realizado, con puntaje y comentario. |
 
-- Buscar choferes disponibles (según horario y dirección)
-- Contratar viajes (sin aceptación del chofer)
-- Ver viajes pendientes y completados
-- Calificar choferes tras los viajes
+---
+
+## 🧭 Funcionalidades clave
+
+### Para pasajeros
+- Buscar choferes disponibles (por dirección y horario)
+- Contratar viajes (de forma unilateral)
+- Ver historial de viajes (pendientes y realizados)
+- Calificar viajes completados
 - Cargar saldo
-- Ver amigos, buscarlos, agregarlos y eliminarlos
+- Gestionar red de amigos (agregar, eliminar, buscar)
+- Recibir sugerencias de nuevos amigos (relaciones indirectas con choferes compartidos)
 
-### 🚗 Usuario chofer
-
-- Ver viajes pendientes
-- Ver viajes completados y total recaudado
-- Ver calificaciones recibidas
-
----
-
-## 🔄 Entregas
-
-### ✨ Entrega 0: MVP sin persistencia
-
-- Frontend en React (mobile only)
-- Backend en Spring Boot
-- Persistencia en memoria (colecciones)
-- Datos precargados en el arranque
+### Para choferes
+- Ver viajes pendientes (filtrados)
+- Ver viajes realizados y total recaudado
+- Consultar calificaciones recibidas
 
 ---
 
-### 💾 Entrega 1: Persistencia relacional
+## 📦 Arquitectura de persistencia poliglota
 
-- Migración completa a PostgreSQL
-- OR/M con Spring Data JPA
-- Setup de base con Docker
-- Seguridad con JWT y Spring Security
+Cada motor de base de datos fue elegido en función de las necesidades del dominio y tipo de consulta esperada:
 
----
-
-### 📄 Entrega 2: Persistencia documental
-
-- Choferes migrados a MongoDB
-- Logs de clics registrados en MongoDB (fecha, chofer, usuario)
-- Cluster MongoDB con shards y réplicas
-- Consultas agregadas para análisis de datos
+| Entidad / Funcionalidad      | Base de datos | Tipo              |
+|-----------------------------|----------------|-------------------|
+| Pasajeros, viajes, calificaciones | PostgreSQL     | Relacional        |
+| Choferes                    | MongoDB        | Documental        |
+| Logs de clics (visitas a choferes) | MongoDB        | Documental        |
+| Última búsqueda de choferes | Redis          | Clave-valor (TTL) |
+| Red de amigos (sugerencias) | Neo4j          | Grafo             |
 
 ---
 
-### 🧠 Entrega 3: Redis + Neo4J
+## 🔐 Seguridad
 
-- **Redis**: cacheo de búsquedas con TTL 5 horas
-- **Neo4J**: lógica de relaciones de amistad y sugerencias de viaje
-- Consultas avanzadas en grafo para recomendaciones
+- Autenticación con JWT
+- Endpoints protegidos con Spring Security
+- Login único por rol (pasajero o chofer)
+- Rol fijo al registrarse
 
 ---
 
-## 🧪 Consultas implementadas
+## 📊 Consultas y analítica
 
-### 📦 En MongoDB
-
+### MongoDB
 - Chofer más clickeado
-- Cantidad de choferes tipo moto
-- Choferes con más de 4 puntos de calificación
-- Choferes con precio base entre $1.000 y $5.000
-- Choferes con todos los viajes terminados
+- Choferes tipo moto
+- Choferes con más de 4 estrellas
+- Choferes con base entre $1.000 y $5.000
+- Choferes sin viajes pendientes
 
-### 🌐 En Neo4J (Cypher)
+### Redis
+- Cache de búsquedas recientes (TTL: 5 horas)
 
-- Qué usuarios viajaron con un chofer específico
-- Usuarios con más de 4 viajes
-- Choferes sugeridos por viajes de amigos
+### Neo4j (Cypher)
+- Amigos de amigos que viajaron con un mismo chofer
+- Pasajeros con más de 4 viajes
+- Choferes sugeridos (por red social)
 - Choferes con más de 4 viajes
-- Usuario con viaje con un chofer con +3 viajes pendientes
+- Usuario con un viaje asociado a un chofer con más de 3 pendientes
 
 ---
 
-## 🐳 Setup con Docker
+## 🧪 Modelado de viajes y cálculo de tarifas
+
+El sistema calcula el precio de los viajes con base en:
+
+- **Precio base del chofer**
+- **Tipo de chofer** (simple, ejecutivo, moto)
+- **Tiempo del viaje** (generado aleatoriamente entre 1 y 90 minutos)
+- **Comisión de Uberto** (5%)
+
+Ejemplo:
+- Chofer tipo moto:
+  - Si el viaje dura ≤ 30 minutos → $500/minuto
+  - Si el viaje dura > 30 minutos → $600/minuto
+
+---
+
+## 🐳 Setup local
 
 ```bash
-# Clonar el repositorio
+# Clonar el proyecto
 git clone https://github.com/tu_usuario/uberto.git
 cd uberto
 
-# Levantar servicios de base de datos
+# Iniciar servicios con Docker
 docker-compose up -d
 
-# Iniciar backend
+# Levantar backend
 ./gradlew bootRun
 
-# Iniciar frontend (en carpeta frontend/)
+# Levantar frontend
 cd frontend
 npm install
 npm start
