@@ -1,64 +1,125 @@
-# Aplicación Backend en Kotlin
+# 🚘 Uberto
 
-Este proyecto es una aplicación backend desarrollada en Kotlin, diseñada para gestionar eventos, usuarios y recomendaciones dentro de un entorno colaborativo. Forma parte del desarrollo del grupo 3 para la materia Programación con Tipado Estático (2025), UNSAM.
+**Uberto** es una aplicación de viajes inspirada en servicios de transporte modernos, desarrollada como trabajo práctico para la materia _Programación con Herramientas Modernas_ (2025). A lo largo de 4 entregas, se integró una estrategia **políglota de persistencia**, sumando múltiples tecnologías y bases de datos.
 
-## 🚀 Características Principales
+---
 
-- ✅ Backend desarrollado con Kotlin.
-- ✅ Arquitectura modular con separación clara entre controladores, servicios y modelos.
-- ✅ Uso de DTOs para la transferencia de datos.
-- ✅ Control de acceso basado en tipos de usuario.
-- ✅ Soporte para recomendaciones y puntuaciones entre usuarios.
+## 🧠 Tecnologías utilizadas
 
-## 📦 Requisitos Previos
+- **Frontend**: React
+- **Backend**: Kotlin + Spring Boot
+- **Seguridad**: Spring Security + JWT
+- **Bases de datos**:
+   - PostgreSQL (Relacional)
+   - MongoDB (Documental)
+   - Redis (Clave-valor)
+   - Neo4j (Grafos)
+- **Contenedores**: Docker
 
-Antes de ejecutar la aplicación, asegurate de tener instalado:
+---
 
-- [JDK 17+](https://adoptium.net/)
-- [Gradle](https://gradle.org/) (opcional si usás el wrapper `./gradlew`)
-- IDE recomendado: IntelliJ IDEA
+## 📦 Arquitectura de persistencia
 
-## ⚙️ Instalación y Ejecución
+| Entidad/Funcionalidad        | Base de datos  | Tipo                  |
+|-----------------------------|----------------|-----------------------|
+| Usuarios pasajeros          | PostgreSQL     | Relacional            |
+| Choferes                    | MongoDB        | Documental            |
+| Resultados de búsqueda      | Redis          | Clave-valor (TTL 5hs) |
+| Amigos y relaciones         | Neo4j          | Grafos                |
+| Log de clics                | MongoDB        | Documental            |
 
-1. **Clonar el repositorio**:
+---
 
-   ```bash
-   git clone https://github.com/phm-unsam/backend-2025-grupo3.git
+## 🧭 Funcionalidades principales
 
-2. **Navegar al directorio del proyecto**:
+### 👤 Usuario pasajero
 
-3. **Construir el proyecto**:
-  
-   ```bash
-   ./gradlew build
-   ```
-4. **Ejecutar la aplicación**:
-   ```bash
-   ./gradlew run
-   ```
-## La aplicación quedará corriendo en http://localhost:8080
+- Buscar choferes disponibles (según horario y dirección)
+- Contratar viajes (sin aceptación del chofer)
+- Ver viajes pendientes y completados
+- Calificar choferes tras los viajes
+- Cargar saldo
+- Ver amigos, buscarlos, agregarlos y eliminarlos
 
-🧪 Testing
-Podés correr los tests del proyecto con:
+### 🚗 Usuario chofer
 
-   ```bash
-   ./gradlew test
-   ```
+- Ver viajes pendientes
+- Ver viajes completados y total recaudado
+- Ver calificaciones recibidas
 
-📬 Endpoints principales
-Algunos de los endpoints disponibles:
+---
 
-GET /TripScore?userId={id}: Obtener puntuaciones para un usuario.
+## 🔄 Entregas
 
-POST /Trip: Crear un nuevo viaje.
+### ✨ Entrega 0: MVP sin persistencia
 
-DELETE /TripScore?userId={id}&tripScoreId={id}: Eliminar una recomendación.
+- Frontend en React (mobile only)
+- Backend en Spring Boot
+- Persistencia en memoria (colecciones)
+- Datos precargados en el arranque
 
-GET /Driver/{id}/trips: Obtener viajes asociados a un conductor.
+---
 
-## ⚙️ Docker
+### 💾 Entrega 1: Persistencia relacional
 
+- Migración completa a PostgreSQL
+- OR/M con Spring Data JPA
+- Setup de base con Docker
+- Seguridad con JWT y Spring Security
 
-Para poder correr el proyecto es necesario levantar los contenedores. Para ello necesitamos 
-Correr los scrit bash en la carpeta 
-'./scripts/config-init-01.sh' y cuando finalice con exito correr './scripts/config-init-02.sh'
+---
+
+### 📄 Entrega 2: Persistencia documental
+
+- Choferes migrados a MongoDB
+- Logs de clics registrados en MongoDB (fecha, chofer, usuario)
+- Cluster MongoDB con shards y réplicas
+- Consultas agregadas para análisis de datos
+
+---
+
+### 🧠 Entrega 3: Redis + Neo4J
+
+- **Redis**: cacheo de búsquedas con TTL 5 horas
+- **Neo4J**: lógica de relaciones de amistad y sugerencias de viaje
+- Consultas avanzadas en grafo para recomendaciones
+
+---
+
+## 🧪 Consultas implementadas
+
+### 📦 En MongoDB
+
+- Chofer más clickeado
+- Cantidad de choferes tipo moto
+- Choferes con más de 4 puntos de calificación
+- Choferes con precio base entre $1.000 y $5.000
+- Choferes con todos los viajes terminados
+
+### 🌐 En Neo4J (Cypher)
+
+- Qué usuarios viajaron con un chofer específico
+- Usuarios con más de 4 viajes
+- Choferes sugeridos por viajes de amigos
+- Choferes con más de 4 viajes
+- Usuario con viaje con un chofer con +3 viajes pendientes
+
+---
+
+## 🐳 Setup con Docker
+
+```bash
+# Clonar el repositorio
+git clone https://github.com/tu_usuario/uberto.git
+cd uberto
+
+# Levantar servicios de base de datos
+docker-compose up -d
+
+# Iniciar backend
+./gradlew bootRun
+
+# Iniciar frontend (en carpeta frontend/)
+cd frontend
+npm install
+npm start
