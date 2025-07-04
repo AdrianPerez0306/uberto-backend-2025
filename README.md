@@ -1,14 +1,17 @@
 # 🚘 Uberto
 
-**Uberto** es una aplicación de transporte urbano construida bajo un enfoque full-stack, diseñada para explorar y aplicar una arquitectura basada en **persistencia poliglota**. En lugar de utilizar una única base de datos para todas las entidades, el sistema fue diseñado para **asignar a cada tipo de dato el motor de persistencia más adecuado**, según su estructura, comportamiento esperado y tipo de consultas a realizar.
+**Uberto** es una aplicación de transporte urbano desarrollada como proyecto full-stack, orientada a resolver problemas reales de escalabilidad, almacenamiento heterogéneo y performance. A lo largo del desarrollo, se tomó una decisión clave: adoptar una arquitectura poliglota, eligiendo diferentes motores de persistencia para diferentes partes del dominio, según sus necesidades específicas.
+🧠 Motivación detrás de la base de datos poliglota
 
+No todas las entidades del sistema tienen las mismas características ni necesidades. Se analizaron los patrones de uso y acceso para cada conjunto de datos, y se adoptaron motores especializados:
 
 ---
 
 ## 🧠 Tecnologías principales
 
 ### 📱 Frontend
-- React (SPA - mobile first)
+- React (SPA - mobile first).
+- **Link al repositorio Frontend:** https://github.com/PedroMcGeraghty/uberto-frontend
 
 ### ⚙️ Backend
 - Kotlin + Spring Boot
@@ -35,6 +38,7 @@
 | **Viaje**         | Representa un trayecto reservado por un pasajero con un chofer, en un horario determinado. |
 | **Calificación**  | Opinión del pasajero sobre un viaje realizado, con puntaje y comentario. |
 
+
 ---
 
 ## 🧭 Funcionalidades clave
@@ -59,13 +63,12 @@
 
 Cada motor de base de datos fue elegido en función de las necesidades del dominio y tipo de consulta esperada:
 
-| Entidad / Funcionalidad      | Base de datos | Tipo              |
-|-----------------------------|----------------|-------------------|
-| Pasajeros, viajes, calificaciones | PostgreSQL     | Relacional        |
-| Choferes                    | MongoDB        | Documental        |
-| Logs de clics (visitas a choferes) | MongoDB        | Documental        |
-| Última búsqueda de choferes | Redis          | Clave-valor (TTL) |
-| Red de amigos (sugerencias) | Neo4j          | Grafo             |
+| Dominio                      | Motor elegido | Justificación técnica                                                                                                                                          | Tipo |
+| ---------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |------|
+| **Pasajeros y Viajes**       | PostgreSQL    | Datos estructurados, con relaciones fuertes y operaciones transaccionales ACID.                                                                                | Relacional |
+| **Choferes**                 | MongoDB       | Necesidad de flexibilidad en el esquema (distintos tipos de chofer), almacenamiento de documentos enriquecidos (tripsDTO, scores), y escalabilidad horizontal. | Documental |
+| **Caché / datos temporales** | Redis         | Usado para guardar sesiones JWT o datos de acceso rápido.                                                                                                      | clave-valor |
+| **Relaciones complejas**     | Neo4j         | Se usa para analizar grafos como recomendaciones de choferes, conexiones entre usuarios, rutas frecuentes, etc. (potencial uso futuro o en módulos avanzados). | orientada a grafos|
 
 ---
 
