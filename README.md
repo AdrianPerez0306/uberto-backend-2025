@@ -93,7 +93,7 @@ Cada motor de base de datos fue elegido en función de las necesidades del domin
 ### Redis
 - Cache de búsquedas recientes (TTL: 5 horas)
 
-### Neo4j (Cypher)
+### Neo4j 
 - Amigos de amigos que viajaron con un mismo chofer
 - Pasajeros con más de 4 viajes
 - Choferes sugeridos (por red social)
