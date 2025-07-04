@@ -1,6 +1,7 @@
 # 🚘 Uberto
 
-**Uberto** es una aplicación de transporte urbano desarrollada como proyecto full-stack, que combina múltiples tecnologías modernas con un enfoque escalable, seguro y realista. El objetivo principal fue construir un sistema robusto que integre diferentes motores de persistencia según las necesidades del dominio, logrando una arquitectura poliglota.
+**Uberto** es una aplicación de transporte urbano construida bajo un enfoque full-stack, diseñada para explorar y aplicar una arquitectura basada en **persistencia poliglota**. En lugar de utilizar una única base de datos para todas las entidades, el sistema fue diseñado para **asignar a cada tipo de dato el motor de persistencia más adecuado**, según su estructura, comportamiento esperado y tipo de consultas a realizar.
+
 
 ---
 
